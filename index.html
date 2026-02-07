@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Венеция • Путеводитель Бильжо</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        @import url('https://fonts.cdnfonts.com/css/canela');
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --ivory: #fef9f3;
+            --light-cream: #fef5e7;
+            --aquamarine: #2eb8b8;
+            --deep-blue: #1a5f7a;
+            --bright-terracotta: #e76f51;
+            --coral-pink: #f4978e;
+            --venetian-yellow: #f9c74f;
+            --magenta: #e63946;
+            --dark-navy: #264653;
+            --text-dark: #2d3142;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-weight: 400;
+            background: linear-gradient(to bottom, var(--light-cream) 0%, #e8f4f8 100%);
+            color: var(--text-dark);
+            line-height: 1.7;
+            padding: 0;
+            margin: 0;
+            position: relative;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Navigation menu */
+        nav {
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 3px solid var(--aquamarine);
+            z-index: 1000;
+            padding: 15px 0;
+            box-shadow: 0 2px 15px rgba(46, 184, 184, 0.2);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 0;
+            padding: 0;
+            flex-wrap: wrap;
+        }
+
+        nav li {
+            margin: 0;
+            padding: 0;
+        }
+
+        nav li::before {
+            content: none;
+        }
+
+        nav a {
+            font-family: 'Inter', sans-serif;
+            color: var(--deep-blue);
+            text-decoration: none;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+            padding: 8px 20px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            display: block;
+            font-weight: 400;
+        }
+
+        nav a:hover {
+            border-color: var(--aquamarine);
+            background: rgba(46, 184, 184, 0.1);
+            color: var(--dark-navy);
+            transform: translateY(-2px);
+        }
+
+        nav a.active {
+            border-color: var(--bright-terracotta);
+            background: rgba(231, 111, 81, 0.15);
+        }
+
+        /* Texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,.03) 2px, rgba(0,0,0,.03) 4px),
+                repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(0,0,0,.03) 2px, rgba(0,0,0,.03) 4px);
+            pointer-events: none;
+            opacity: 0.3;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 60px 20px 40px;
+            background: 
+                linear-gradient(135deg, rgba(46, 184, 184, 0.85) 0%, rgba(26, 58, 96, 0.85) 100%),
+                url('https://images.unsplash.com/photo-1514890547357-a9ee288728e0?w=1920&q=80') center/cover no-repeat;
+            border-bottom: 3px solid var(--bright-terracotta);
+            margin-bottom: 60px;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(46, 184, 184, 0.2);
+        }
+
+        h1 {
+            font-family: 'Canela', 'Didot', 'Georgia', serif;
+            font-weight: 300;
+            font-style: italic;
+            font-size: 3.5rem;
+            letter-spacing: 1px;
+            color: white;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .subtitle {
+            font-family: 'Inter', sans-serif;
+            font-weight: 300;
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.95);
+            letter-spacing: 3px;
+            margin-top: 10px;
+        }
+
+        /* Map section */
+        .map-container {
+            margin: 60px 0;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 3px solid var(--aquamarine);
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(46, 184, 184, 0.2);
+            scroll-margin-top: 80px;
+        }
+
+        .map-title {
+            font-family: 'Canela', 'Didot', 'Georgia', serif;
+            font-size: 1.5rem;
+            color: var(--deep-blue);
+            margin-bottom: 20px;
+            text-align: center;
+            letter-spacing: 0.5px;
+            font-weight: 400;
+            line-height: 1.3;
+        }
+
+        #map {
+            height: 600px;
+            width: 100%;
+            border: 2px solid var(--warm-grey);
+            filter: grayscale(30%) sepia(20%);
+        }
+
+        .map-legend {
+            margin-top: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(46, 184, 184, 0.1) 0%, rgba(231, 111, 81, 0.1) 100%);
+            border-left: 4px solid var(--bright-terracotta);
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            color: var(--text-dark);
+        }
+
+        .legend-item {
+            display: inline-block;
+            margin-right: 20px;
+            margin-bottom: 8px;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        .legend-dot {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            margin-right: 8px;
+            vertical-align: middle;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .day1-color { background: var(--bright-terracotta); }
+        .day2-color { background: var(--aquamarine); }
+
+        /* Section styling */
+        section {
+            margin: 80px 0;
+            padding: 40px 30px;
+            background: rgba(255, 255, 255, 0.8);
+            border-left: 5px solid var(--aquamarine);
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(46, 184, 184, 0.15);
+            scroll-margin-top: 80px;
+        }
+
+        h2 {
+            font-family: 'Canela', 'Didot', 'Georgia', serif;
+            font-weight: 400;
+            font-size: 2rem;
+            color: var(--deep-blue);
+            margin-bottom: 30px;
+            letter-spacing: 0.5px;
+            border-bottom: 3px solid var(--bright-terracotta);
+            padding-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        h3 {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.25rem;
+            color: var(--aquamarine);
+            margin: 30px 0 15px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            line-height: 1.4;
+        }
+
+        .day-section {
+            background: linear-gradient(135deg, rgba(46, 184, 184, 0.08) 0%, rgba(231, 111, 81, 0.08) 100%);
+            padding: 30px;
+            margin: 30px 0;
+            border: 2px solid var(--aquamarine);
+            border-radius: 12px;
+        }
+
+        .day-header {
+            font-family: 'Canela', 'Didot', 'Georgia', serif;
+            font-size: 1.75rem;
+            color: var(--deep-blue);
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+            font-weight: 400;
+            line-height: 1.3;
+        }
+
+        .day-subtitle {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            color: var(--bright-terracotta);
+            font-style: italic;
+            margin-bottom: 25px;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .time-block {
+            margin: 25px 0;
+        }
+
+        .time-header {
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            color: var(--bright-terracotta);
+            font-weight: 500;
+            margin-bottom: 12px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        li {
+            margin: 10px 0;
+            padding-left: 25px;
+            position: relative;
+            color: var(--text-dark);
+        }
+
+        li::before {
+            content: '●';
+            position: absolute;
+            left: 0;
+            color: var(--aquamarine);
+            font-size: 1.2em;
+        }
+
+        .checkbox {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--aquamarine);
+            margin-right: 8px;
+            vertical-align: middle;
+            border-radius: 3px;
+        }
+
+        .time {
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            color: var(--deep-blue);
+            background: rgba(46, 184, 184, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        /* Quote/advice boxes */
+        .advice-box {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, rgba(46, 184, 184, 0.12) 0%, rgba(231, 111, 81, 0.12) 100%);
+            padding: 20px;
+            margin: 25px 0;
+            border-left: 4px solid var(--bright-terracotta);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 400;
+            line-height: 1.7;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .quote {
+            font-family: 'Canela', 'Didot', 'Georgia', serif;
+            font-style: italic;
+            color: var(--deep-blue);
+            padding: 12px 16px;
+            border-left: 4px solid var(--aquamarine);
+            margin: 15px 0;
+            background: rgba(46, 184, 184, 0.08);
+            border-radius: 6px;
+            font-weight: 300;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .location-box .quote {
+            margin-bottom: 15px;
+        }
+
+        /* Location boxes */
+        .location-box {
+            margin: 30px 0;
+            padding: 25px;
+            background: linear-gradient(135deg, var(--light-cream) 0%, #fef9f5 100%);
+            border-left: 4px solid var(--aquamarine);
+            border-radius: 10px;
+            scroll-margin-top: 20px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+
+        .location-box:nth-child(even) {
+            background: linear-gradient(135deg, rgba(46, 184, 184, 0.15) 0%, rgba(231, 111, 81, 0.15) 100%);
+            border-left: 4px solid var(--bright-terracotta);
+        }
+
+        .location-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(46, 184, 184, 0.2);
+        }
+
+        .location-box h3 {
+            font-family: 'Inter', sans-serif;
+            color: var(--deep-blue);
+            font-weight: 500;
+            font-size: 1.25rem;
+            line-height: 1.4;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        .location-box p {
+            font-family: 'Inter', sans-serif;
+            color: var(--text-dark);
+            font-weight: 400;
+            line-height: 1.7;
+            margin-bottom: 15px;
+        }
+
+        .location-box p:last-child {
+            margin-bottom: 0;
+        }
+
+        .location-box strong {
+            font-weight: 500;
+        }
+
+        /* Footer */
+        footer {
+            font-family: 'Inter', sans-serif;
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--deep-blue);
+            font-size: 0.85rem;
+            font-weight: 300;
+            letter-spacing: 1px;
+            border-top: 3px solid var(--aquamarine);
+            margin-top: 80px;
+            background: linear-gradient(135deg, rgba(46, 184, 184, 0.05) 0%, rgba(231, 111, 81, 0.05) 100%);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--light-cream);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--aquamarine) 0%, var(--bright-terracotta) 100%);
+            border-radius: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--deep-blue);
+        }
+
+        /* Leaflet popup customization */
+        .leaflet-popup-content-wrapper {
+            background: rgba(255, 255, 255, 0.98);
+            color: var(--text-dark);
+            font-family: 'Inter', sans-serif;
+            border: 2px solid var(--aquamarine);
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(46, 184, 184, 0.3);
+        }
+
+        .leaflet-popup-tip {
+            background: rgba(255, 255, 255, 0.98);
+            border: 2px solid var(--aquamarine);
+        }
+
+        .popup-content {
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .popup-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 1rem;
+        }
+
+        .popup-title a {
+            transition: all 0.3s ease;
+        }
+
+        .popup-title a:hover {
+            opacity: 0.8;
+            border-bottom-width: 2px;
+            transform: translateY(-1px);
+        }
+
+        .popup-time {
+            font-family: 'Inter', sans-serif;
+            color: var(--bright-terracotta);
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+                line-height: 1.3;
+            }
+            
+            h2 {
+                font-size: 1.5rem;
+            }
+            
+            nav ul {
+                gap: 15px;
+            }
+            
+            nav a {
+                font-size: 0.9rem;
+                padding: 6px 15px;
+            }
+            
+            .map-container {
+                padding: 15px;
+            }
+            
+            #map {
+                height: 400px;
+            }
+            
+            section {
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Венеция</h1>
+            <div class="subtitle">по следам Андрея Бильжо и Алексея Пивоварова • март 2026</div>
+        </header>
+
+        <!-- Navigation Menu -->
+        <nav>
+            <ul>
+                <li><a href="#map-section">Карта</a></li>
+                <li><a href="#all-locations-section">Все точки маршрута</a></li>
+                <li><a href="#day1-section">День 1</a></li>
+                <li><a href="#day2-section">День 2</a></li>
+            </ul>
+        </nav>
+
+        <!-- Map Section -->
+        <div class="map-container" id="map-section">
+            <h2 class="map-title">Карта маршрута • 2 дня</h2>
+            <div id="map"></div>
+            <div class="map-legend">
+                <span class="legend-item">
+                    <span class="legend-dot day1-color"></span>
+                    День 1: Dorsoduro + Giudecca
+                </span>
+                <span class="legend-item">
+                    <span class="legend-dot day2-color"></span>
+                    День 2: Центр + Cannaregio
+                </span>
+            </div>
+            <p style="text-align: center; margin-top: 15px; color: var(--grey-blue); font-size: 0.9rem;">
+                💡 Нажмите на номер локации, чтобы увидеть подробности
+            </p>
+        </div>
+
+        <!-- All Locations List -->
+        <section id="all-locations-section">
+            <h2>Все точки маршрута</h2>
+            
+            <div id="location-1" class="location-box">
+                <h3>1. Набережная Заторы (Zattere)</h3>
+                <p style="color: var(--bright-terracotta); font-size: 0.9rem; margin-bottom: 10px; font-weight: 500;">📍 Район: Dorsoduro, вид на канал Giudecca</p>
+                <p><strong>Что здесь:</strong><br>
+                — Широкая набережная с видом на остров Джудека<br>
+                — Место, где раньше приходили огромные круизные корабли<br>
+                — Супермаркет в маленьком доме (показывает, что Венеция — живой город)</p>
+                <p>🍷 Можно расстелить салфетку, сесть, открыть вино прямо на набережной</p>
+                <div class="quote">"Здесь можно сидеть в тени и смотреть на освещенную Венецию напротив, как в кино"</div>
+            </div>
+
+            <div id="location-2" class="location-box">
+                <h3>2. Отель Hilton (бывший мукомольный комбинат)</h3>
+                <p style="color: var(--bright-terracotta); font-size: 0.9rem; margin-bottom: 10px; font-weight: 500;">📍 Molino Stucky, Giudecca</p>
+                
+                <p><strong>🎫 Skyline Rooftop Bar (8 этаж):</strong><br>
+                — ⏰ Работает: 16:00-00:00 (пн-вс)<br>
+                — 💰 Коктейли: €22, безалкогольные €18<br>
+                — 👁️ Панорамный вид на всю Венецию и лагуну<br>
+                — 🆓 Бесплатная лодка-шаттл до/от Сан-Марко<br>
+                — 📞 Резервация обязательна</p>
+                
+                <p><strong>История:</strong> Мукомольный комбинат 19 века, где владельца убили собственные рабочие из-за зависти к социальным квартирам</p>
+                <p><strong>Что посмотреть:</strong> Сохранённые металлические балки внутри</p>
+            </div>
+
+            <div id="location-3" class="location-box">
+                <h3>3. Улица Ветра (Calle del Vento)</h3>
+                <p style="color: var(--bright-terracotta); font-size: 0.9rem; margin-bottom: 10px; font-weight: 500;">📍 Район: Dorsoduro</p>
+                <p><strong>Особенность:</strong> На этой улице ВСЕГДА дует ветер, даже когда в городе жара и влажность</p>
+                <p><strong>Когда идти:</strong> В жаркий день при 35° — здесь можно остыть</p>
+                <div class="quote">"Ты понимаешь, что все предыдущие века здесь тоже был ветер"</div>
+            </div>
+
+            <div id="location-4" class="location-box">
+                <h3>4. Секретный дворик университета Ca' Foscari</h3>
+                <p style="color: var(--bright-terracotta); font-size: 0.9rem; margin-bottom: 10px; font-weight: 500;">📍 Дверь №1656, факультет психологии</p>
+                <p><strong>Как найти:</strong> Потайная дверь, которую даже местные не сразу замечают</p>
+                <p><strong>Что внутри:</strong> Красивый дворик университета</p>
+                <div class="quote">Здесь можно зайти куда угодно. Если нельзя — просто скажут "нельзя"</div>
+            </div>
+
+            <div id="location-5" class="location-box">
+                <h3>5. Памятник девушкам Вивальди</h3>
+                <p style="color: var(--bright-terracotta); font-size: 0.9rem; margin-bottom: 10px; font-weight: 500;">📍 Бронзовая скульптура с круглым постаментом</p>
+                <p><strong>История:</strong> Памятник ученицам музыкальной школы Вивальди при церкви</p>
+                <p><strong>🍷 "Дача Бильжо":</strong> Бильжо использует круглый постамент как стол — приходит с друзьями, накрывает стол, выпивает. Рядом есть колонка с водой</p>
+                <div class="quote">Хорошее место для пикника в зелени</div>
+            </div>
+
+            <div id="location-6" class="location-box">
+                <h3>6. Памятник Петровичу</h3>
+                <p style="color: var(--bright-terracotta); font-size: 0.9rem; margin-bottom: 10px; font-weight: 500;">📍 Дом Альберто Сандретти</p>
+                <p><strong>Кто это:</strong> Карикатурный персонаж Бильжо из 90-х, символ советского интеллигента в новой России</p>
+                <p><strong>История места:</strong><br>
+                — Дом профессора Альберто Сандретти<br>
+                — Коллекционер русского и советского искусства<br>
+                — Бывший общественный консул Венеции в России<br>
+                — Во время Биеннале здесь проходили большие приемы для художников</p>
+            </div>
+
+            <div id="location-7" class="location-box">
+                <h3>7. Текстильная фабрика Bevilacqua</h3>
+                <p style="color: var(--bright-terracotta); font-size: 0.9rem; margin-bottom: 10px; font-weight: 500;">📍 Старейшая ткацкая фабрика</p>
+                
+                <p><strong>🎫 Практическая информация:</strong><br>
+                — ⏰ Магазин: пн-пт 9:30-13:30 и 14:30-16:30<br>
+                — 💰 Экскурсия на фабрику: €15/чел (40 мин, 4-12 человек)<br>
+                — 📞 Бронь обязательна: +39 041 721566, bevilacqua@luigi-bevilacqua.com<br>
+                — 📍 Santa Croce 1320, Venice</p>
+                
+                <p><strong>Уникальность:</strong><br>
+                — ⏰ Основана в 1875 году<br>
+                — 🪵 Работают на ДЕРЕВЯННЫХ станках 300-летней давности<br>
+                — 👑 Делали ткани для Кремля (для перетяжки стульев)<br>
+                — Та же семья владеет фабрикой с момента основания</p>
+                <div class="quote">"Заходишь — как будто попадаешь на 200 лет назад"</div>
+            </div>
+
+            <div id="location-8" class="location-box">
+                <h3>8. Остров Джудека (Giudecca)</h3>
+                <p style="color: var(--bright-terracotta); font-size: 0.9rem; margin-bottom: 10px; font-weight: 500;">📍 Напротив основной Венеции</p>
+                <p><strong>Зачем идти:</strong><br>
+                — 🌡️ Всегда прохладнее и в тени<br>
+                — 🎬 Вид на освещенную Венецию "как кино в темном зале"<br>
+                — 🍽️ Ресторанчики с видом</p>
+                <p><strong>Совет:</strong> Лучше сидеть здесь в тени и смотреть на солнечную Венецию напротив</p>
+                <div class="quote">Вид на освещенную Венецию "как кино в темном зале"</div>
+            </div>
+
+            <div id="location-9" class="location-box">
+                <h3>9. Первая квартира Бродского</h3>
+                <p style="color: var(--bright-terracotta); font-size: 0.9rem; margin-bottom: 10px; font-weight: 500;">📍 Набережная, где жил у художника Роберта Моргана</p>
+                <p><strong>История:</strong><br>
+                — Декабрь 1972 года — сюда приехал Бродский сразу после высылки из СССР<br>
+                — Художник Роберт Морган написал единственный живописный портрет Бродского<br>
+                — 🥐 Gelateria рядом — лучшие круассаны и мороженое, где Бродский часто сидел</p>
+            </div>
+
+            <div id="location-10" class="location-box">
+                <h3>10. Набережная Неисцелимых (Fondamenta degli Incurabili)</h3>
+                <p style="color: var(--bright-terracotta); font-size: 0.9rem; margin-bottom: 10px; font-weight: 500;">📍 Знаменитое произведение Бродского</p>
+                <p><strong>История названия:</strong><br>
+                — Раньше здесь был островок с больницей для больных венерическими болезнями<br>
+                — "Неисцелимых" (не "неизлечимых") — более поэтическое название<br>
+                — Здесь даже лечился Казанова от сифилиса</p>
+                <p>📋 Мемориальная доска: "Великий русский поэт, лауреат Нобелевской премии, воспел набережную Неисцелимых"</p>
+            </div>
+
+            <div id="location-11" class="location-box">
+                <h3>11. Музей Пегги Гуггенхайм</h3>
+                <p style="color: var(--bright-terracotta); font-size: 0.9rem; margin-bottom: 10px; font-weight: 500;">📍 Один из самых туристических районов</p>
+                
+                <p><strong>🎫 Практическая информация:</strong><br>
+                — ⏰ Работает: ежедневно 10:00-18:00 (закрыто по вторникам)<br>
+                — 💰 Билет: €18.50 (аудиогид +€7)<br>
+                — ⚠️ Нужна предварительная бронь онлайн! (ticket.guggenheim-venice.it)<br>
+                — 🚪 Последний вход: 17:00<br>
+                — ⏱️ Рекомендуемое время посещения: минимум 1 час</p>
+            </div>
+
+            <div id="location-12" class="location-box">
+                <h3>12. Галерея Академии (Gallerie dell'Accademia)</h3>
+                <p style="color: var(--bright-terracotta); font-size: 0.9rem; margin-bottom: 10px; font-weight: 500;">📍 Одна из самых знаменитых в мире академий искусств</p>
+                
+                <p><strong>🎫 Практическая информация:</strong><br>
+                — ⏰ Работает: вт-вс 8:15-19:15, пн 8:15-14:00<br>
+                — 💰 Билет: €16 (EU 18-25 лет: €2, до 18 лет: бесплатно)<br>
+                — 🚪 Последний вход: за 30 минут до закрытия<br>
+                — 🚤 Vaporetto: линии 1, 2, N (остановка Accademia)<br>
+                — ⏱️ Рекомендуемое время посещения: минимум 1 час</p>
+                
+                <p><strong>Главная жемчужина:</strong><br>
+                🎨 "Пир в доме Левия" Веронезе (изначально "Тайная вечеря")</p>
+                <div class="quote">"Пир в доме Левия" — художник переименовал картину вместо того, чтобы переписывать</div>
+            </div>
+
+            <div id="location-13" class="location-box">
+                <h3>13. Памятник "Кака Либри" (Какающий книгами)</h3>
+                <p style="color: var(--bright-terracotta); font-size: 0.9rem; margin-bottom: 10px; font-weight: 500;">📍 Памятник Николо Томмазео</p>
+                <p><strong>Почему так называется:</strong><br>
+                Скульптор не рассчитал баланс, памятник падал назад. Чтобы подпереть его, положили пачку книг под плащ. Одна книга вываливается — отсюда прозвище "Какающий книгами"</p>
+                <div class="quote">"Часто точное прозвище остаётся после нас в истории"</div>
+            </div>
+
+            <div id="location-14" class="location-box">
+                <h3>14. Тайная лестница-улитка (Scala Contarini del Bovolo)</h3>
+                <p style="color: var(--bright-terracotta); font-size: 0.9rem; margin-bottom: 10px; font-weight: 500;">📍 Спрятана от туристических троп</p>
+                <p><strong>Как найти:</strong> Нужно свернуть с туристической тропы в узкие переулки</p>
+                <p>✨ Красивая спиральная лестница, можно подняться наверх</p>
+                <div class="quote">"Вау! Ни хрена себе! Я столько раз был в Венеции и не знал, что тут такое есть"</div>
+            </div>
+
+            <div id="location-15" class="location-box">
+                <h3>15. Памятник Бартоломео Коллеони</h3>
+                <p style="color: var(--bright-terracotta); font-size: 0.9rem; margin-bottom: 10px; font-weight: 500;">📍 Scuola Grande di San Marco</p>
+                <p><strong>История:</strong><br>
+                — Кондотьер-наемник<br>
+                — Хотел памятник на Piazza San Marco, но венецианцы обманули: взяли деньги и поставили у Scuola San Marco<br>
+                — Скульптор: Верроккьо (учитель Микеланджело)</p>
+                <p>🎯 Почему высокий постамент: Чтобы создать эффект полёта на фоне неба</p>
+                <div class="quote">Эффект полёта на фоне неба — шедевр Верроккьо</div>
+            </div>
+
+            <div id="location-16" class="location-box">
+                <h3>16. Кладбище Сан-Микеле (San Michele)</h3>
+                <p style="color: var(--bright-terracotta); font-size: 0.9rem; margin-bottom: 10px; font-weight: 500;">📍 Островное кладбище, где похоронен Бродский</p>
+                
+                <p><strong>🎫 Практическая информация:</strong><br>
+                — ⏰ Работает: 7:30-16:00 (март), 7:30-18:00 (апр-сент)<br>
+                — 💰 Вход: бесплатно<br>
+                — 🚤 Как добраться: Vaporetto 4.1 или 4.2 от Fondamenta Nuove (первая остановка "Cimitero")<br>
+                — 📍 Могила Бродского: Protestant section (Reparto Evangelico) — от входа в центр, налево к стене, справа перед дорожкой<br>
+                — 🗺️ Карту можно взять в офисе слева от входа<br>
+                — ⚠️ Кладбище действующее — фотографии разрешены, но будьте уважительны</p>
+                
+                <p><strong>Другие известные захоронения:</strong> Игорь Стравинский, Эзра Паунд, Сергей Дягилев</p>
+                
+                <div class="quote">"Туда уводит весь канал, куда Стравинский по каналу" — Иосиф Бродский</div>
+            </div>
+
+            <div id="location-17" class="location-box">
+                <h3>17. Еврейское гетто (Ghetto)</h3>
+                <p style="color: var(--bright-terracotta); font-size: 0.9rem; margin-bottom: 10px; font-weight: 500;">📍 Район Cannaregio</p>
+                <p><strong>История:</strong><br>
+                — Первое в мире гетто (само слово венецианского происхождения!)<br>
+                — Самые высокие дома в Венеции (6-7 этажей) с низкими потолками<br>
+                — Евреи САМИ ставили ворота для защиты, их не запирали!<br>
+                — Венецианцы приходили к евреям праздновать еврейские праздники</p>
+            </div>
+        </section>
+
+        <!-- Day 1 -->
+        <section id="day1-section">
+            <div class="day-section">
+                <h2 class="day-header">День 1 • Dorsoduro + Giudecca</h2>
+                <p class="day-subtitle">Район Дорсодуро и остров Джудека</p>
+
+                <div class="time-block">
+                    <h3 class="time-header">День (13:00 — 19:30)</h3>
+                    <ul>
+                        <li><span class="time">13:00</span> — Набережная Заторы (Zattere) — прогулка по набережной</li>
+                        <li><span class="time">14:00</span> — Улица Ветра (Calle del Vento) — "ветреная улица"</li>
+                        <li><span class="time">14:30</span> — Секретный дворик Ca' Foscari (дверь №1656)</li>
+                        <li><span class="time">15:00-16:00</span> — <strong>Gallerie dell'Accademia</strong> (€16) ИЛИ <strong>Музей Гуггенхайм</strong> (€18.50) — выбрать один</li>
+                        <li><span class="time">16:30</span> — "Дача Бильжо" у памятника Вивальди — пикник в зелени</li>
+                        <li><span class="time">17:00</span> — Переправа на остров Джудека (вапоретто)</li>
+                        <li><span class="time">17:30</span> — <strong>Отель Hilton Molino Stucky</strong> — Skyline Rooftop Bar (€22 коктейль, 🌅 закат в 18:00-18:10!)</li>
+                        <li><span class="time">18:30</span> — Ужин на Джудеке с видом на освещенную Венецию</li>
+                        <li><span class="time">19:00</span> — Вечерняя прогулка: Заторы или Догана да Мар</li>
+                    </ul>
+                </div>
+
+                <div class="quote">
+                    "Здесь можно сидеть в тени и смотреть на освещённую Венецию напротив, как в кино"
+                </div>
+            </div>
+        </section>
+
+        <!-- Day 2 -->
+        <section id="day2-section">
+            <div class="day-section">
+                <h2 class="day-header">День 2 • Центр + Cannaregio</h2>
+                <p class="day-subtitle">Исторический центр и северные районы</p>
+
+                <div class="time-block">
+                    <h3 class="time-header">Утро (10:00 — 13:00)</h3>
+                    <ul>
+                        <li><span class="time">10:00-11:00</span> — <strong>Кладбище Сан-Микеле (San Michele)</strong> — могила Иосифа Бродского (🆓 бесплатно, 🚤 Vaporetto 4.1/4.2 от Fondamenta Nuove, Protestant section)</li>
+                        <li><span class="time">11:30</span> — Набережная Неисцелимых (Fondamenta degli Incurabili) — место из стихов Бродского</li>
+                        <li><span class="time">12:00</span> — Первая квартира Бродского — gelateria с лучшими круассанами</li>
+                        <li><span class="time">12:30</span> — "Дача Бильжо" у памятника Вивальди (если не успели в День 1)</li>
+                    </ul>
+                </div>
+
+                <div class="time-block">
+                    <h3 class="time-header">День (13:00 — 19:00)</h3>
+                    <ul>
+                        <li><span class="time">13:00</span> — Тайная лестница-улитка (Scala Contarini del Bovolo)</li>
+                        <li><span class="time">14:00</span> — Памятник Коллеони — конная статуя Верроккьо</li>
+                        <li><span class="time">15:00</span> — Памятник "Кака Либри" (Какающий книгами)</li>
+                        <li><span class="time">16:00</span> — <strong>Текстильная фабрика Bevilacqua</strong> (€15, 40 мин, бронь +39 041 721566)</li>
+                        <li><span class="time">17:00</span> — Памятник Петровичу (дом Сандретти)</li>
+                        <li><span class="time">18:00</span> — Еврейское гетто (Cannaregio)</li>
+                    </ul>
+                </div>
+
+                <div class="quote">
+                    "Туда уводит весь канал, куда Стравинский по каналу" — Иосиф Бродский
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div style="margin-bottom: 20px;">
+                <p style="margin-bottom: 15px;">По материалам видео «Редакция» с Алексеем Пивоваровым и Андреем Бильжо</p>
+                <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; max-width: 100%; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                    <iframe 
+                        src="https://www.youtube.com/embed/KB_Pu0UGje0" 
+                        style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;" 
+                        allowfullscreen
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
+                    </iframe>
+                </div>
+            </div>
+            Март 2026
+        </footer>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Initialize map centered on Venice
+        const map = L.map('map').setView([45.4371, 12.3326], 13);
+
+        // Use a more muted tile layer
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(map);
+
+        // Day 1 locations (Dorsoduro + Giudecca) - Terracotta color
+        // Новое расписание: начало в 13:00
+        const day1Locations = [
+            {
+                coords: [45.429343, 12.326573],
+                name: "Набережная Заторы (Zattere)",
+                time: "13:00",
+                description: "Прогулка по набережной"
+            },
+            {
+                coords: [45.4305, 12.3255],
+                name: "Улица Ветра (Calle del Vento)",
+                time: "14:00",
+                description: "\"Ветреная улица\""
+            },
+            {
+                coords: [45.4345, 12.3265],
+                name: "Ca' Foscari (дверь 1656)",
+                time: "14:30",
+                description: "Секретный дворик университета"
+            },
+            {
+                coords: [45.43139, 12.32806],
+                name: "Gallerie dell'Accademia",
+                time: "15:00-16:00",
+                description: "ИЛИ Музей Гуггенхайм"
+            },
+            {
+                coords: [45.430556, 12.331111],
+                name: "Музей Пегги Гуггенхайм",
+                time: "15:00-16:00",
+                description: "(альтернатива Академии)"
+            },
+            {
+                coords: [45.4320, 12.3295],
+                name: "Памятник Вивальди (\"Дача Бильжо\")",
+                time: "16:30",
+                description: "Пикник в зелени"
+            },
+            {
+                coords: [45.4245, 12.3240],
+                name: "Остров Джудека",
+                time: "17:00",
+                description: "Переправа на вапоретто"
+            },
+            {
+                coords: [45.4267, 12.3259],
+                name: "Hilton Molino Stucky",
+                time: "17:30 🌅",
+                description: "Skyline Rooftop Bar, закат в 18:00!"
+            }
+        ];
+
+        // Day 2 locations (San Michele + Centro + Cannaregio) - Grey-blue color
+        // Новое расписание: начало в 10:00
+        const day2Locations = [
+            {
+                coords: [45.447, 12.347],
+                name: "Кладбище Сан-Микеле",
+                time: "10:00-11:00",
+                description: "Могила Иосифа Бродского"
+            },
+            {
+                coords: [45.4286, 12.3305],
+                name: "Набережная Неисцелимых",
+                time: "11:30",
+                description: "Место из стихов Бродского"
+            },
+            {
+                coords: [45.4290, 12.3320],
+                name: "Первая квартира Бродского",
+                time: "12:00",
+                description: "Gelateria с лучшими круассанами"
+            },
+            {
+                coords: [45.4348053, 12.3344641],
+                name: "Scala Contarini del Bovolo",
+                time: "13:00",
+                description: "Тайная лестница-улитка"
+            },
+            {
+                coords: [45.43915, 12.34138],
+                name: "Памятник Коллеони",
+                time: "14:00",
+                description: "Конная статуя Верроккьо"
+            },
+            {
+                coords: [45.433056, 12.330278],
+                name: "Памятник \"Кака Либри\"",
+                time: "15:00",
+                description: "Николо Томмазео"
+            },
+            {
+                coords: [45.4310, 12.3285],
+                name: "Фабрика Bevilacqua",
+                time: "16:00",
+                description: "Текстильная фабрика, бронь обязательна"
+            },
+            {
+                coords: [45.4295, 12.3300],
+                name: "Памятник Петровичу",
+                time: "17:00",
+                description: "Дом Сандретти"
+            },
+            {
+                coords: [45.44528, 12.32639],
+                name: "Еврейское гетто (Cannaregio)",
+                time: "18:00",
+                description: "Родина слова \"гетто\""
+            }
+        ];
+
+        // Function to create numbered icon
+        function createNumberedIcon(number, color) {
+            return L.divIcon({
+                className: 'custom-marker',
+                html: `<div style="background-color: ${color}; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 13px; font-family: 'Courier New', monospace;">${number}</div>`,
+                iconSize: [28, 28],
+                iconAnchor: [14, 14]
+            });
+        }
+
+        // Mapping of locations to their guide numbers
+        const locationNumbers = {
+            "Набережная Заторы (Zattere)": 1,
+            "Hilton Molino Stucky": 2,
+            "Улица Ветра (Calle del Vento)": 3,
+            "Ca' Foscari (дверь 1656)": 4,
+            "Памятник Вивальди (\"Дача Бильжо\")": 5,
+            "Памятник Петровичу": 6,
+            "Фабрика Bevilacqua": 7,
+            "Остров Джудека": 8,
+            "Первая квартира Бродского": 9,
+            "Набережная Неисцелимых": 10,
+            "Музей Пегги Гуггенхайм": 11,
+            "Gallerie dell'Accademia": 12,
+            "Памятник \"Кака Либри\"": 13,
+            "Scala Contarini del Bovolo": 14,
+            "Памятник Коллеони": 15,
+            "Кладбище Сан-Микеле": 16,
+            "Еврейское гетто (Cannaregio)": 17
+        };
+
+        // Add Day 1 markers with numbers
+        day1Locations.forEach((location, index) => {
+            const locationNumber = locationNumbers[location.name] || (index + 1);
+            const marker = L.marker(location.coords, { 
+                icon: createNumberedIcon(locationNumber, '#e76f51')
+            }).addTo(map);
+            marker.bindPopup(`
+                <div class="popup-content">
+                    <div class="popup-title">
+                        <a href="#location-${locationNumber}" style="color: #e76f51; text-decoration: none; font-weight: bold; border-bottom: 2px solid #e76f51;">
+                            ${locationNumber}. ${location.name}
+                        </a>
+                    </div>
+                    <div class="popup-time">${location.time}</div>
+                    <div>${location.description}</div>
+                    <div style="margin-top: 8px; font-size: 0.8rem; color: #2eb8b8;">↓ Нажмите на название для подробностей</div>
+                </div>
+            `);
+        });
+
+        // Add Day 2 markers with numbers
+        day2Locations.forEach((location, index) => {
+            const locationNumber = locationNumbers[location.name] || (index + 10);
+            const marker = L.marker(location.coords, { 
+                icon: createNumberedIcon(locationNumber, '#2eb8b8')
+            }).addTo(map);
+            marker.bindPopup(`
+                <div class="popup-content">
+                    <div class="popup-title">
+                        <a href="#location-${locationNumber}" style="color: #2eb8b8; text-decoration: none; font-weight: bold; border-bottom: 2px solid #2eb8b8;">
+                            ${locationNumber}. ${location.name}
+                        </a>
+                    </div>
+                    <div class="popup-time">${location.time}</div>
+                    <div>${location.description}</div>
+                    <div style="margin-top: 8px; font-size: 0.8rem; color: #2eb8b8;">↓ Нажмите на название для подробностей</div>
+                </div>
+            `);
+        });
+
+        // Draw route lines for Day 1
+        const day1Route = day1Locations.map(loc => loc.coords);
+        L.polyline(day1Route, {
+            color: '#e76f51',
+            weight: 3,
+            opacity: 0.7,
+            dashArray: '8, 12'
+        }).addTo(map);
+
+        // Draw route lines for Day 2
+        const day2Route = day2Locations.map(loc => loc.coords);
+        L.polyline(day2Route, {
+            color: '#2eb8b8',
+            weight: 3,
+            opacity: 0.7,
+            dashArray: '8, 12'
+        }).addTo(map);
+    </script>
+</body>
+</html>
